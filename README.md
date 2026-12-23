@@ -13,6 +13,7 @@ Este fork apresenta minha atuação na arquitetura, integração e operação da
 | Avaliação | Evidência no repositório |
 | --- | --- |
 | Arquitetura e decisões | [Modos de execução e limites dos domínios](docs/arquitetura/README.md) |
+| Guia do backend | [Módulos, autenticação, execução e observabilidade](docs/arquitetura/API.md) |
 | API e acesso | [Principais rotas e perfis](#principais-rotas-da-api) · [Perfis de acesso](#perfis-de-acesso) |
 | Persistência | [Modelo PostgreSQL e integridade](db/modelo-de-dados.md) |
 | Qualidade | [Relatório e artefatos da equipe de QA](qa/README.md) · [Workflow de CI](.github/workflows/ci.yml) |
