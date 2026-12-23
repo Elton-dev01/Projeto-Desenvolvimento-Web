@@ -18,6 +18,12 @@ Este fork apresenta minha atuação na arquitetura, integração e operação da
 | Qualidade | [Relatório e artefatos da equipe de QA](qa/README.md) · [Workflow de CI](.github/workflows/ci.yml) |
 | Operação | [Execução local](#como-rodar-localmente) · [Manual operacional](docs/arquitetura/OPERACAO.md) |
 
+## Prévia da interface
+
+![Tela de acesso da Gestão Predial](docs/portfolio/login.jpg)
+
+*Captura real da aplicação frontend compilada e executada localmente no [GitHub Actions](https://github.com/Elton-dev01/Projeto-Desenvolvimento-Web/actions/runs/51412730019). Tela pública, sem autenticação ou acesso a dados reais; não é uma demonstração de operação do backend.*
+
 ## Minha atuação em arquitetura e infraestrutura
 
 | Frente | Minha contribuição | Finalidade |
@@ -366,18 +372,8 @@ npm run dev -- --host 127.0.0.1
 A interface abre em `http://127.0.0.1:5173`. O Vite redireciona `/api` para o backend.
 
 ### Usuários de teste
-O [seed do Compose local](db/07_seed_demo.sql) cria dez contas fictícias. Abaixo estão seis exemplos com senha pública `123456`, exclusiva do ambiente de testes. Para uma demo publicada, prepare credenciais individuais conforme o [guia do banco na nuvem](db/DEPLOY_NUVEM_SUPABASE.md).
 
-| Usuário | E-mail | Perfil |
-| :--- | :--- | :--- |
-| Ana Souza | `ana@predial.com` | Condômino |
-| Carlos Lima | `carlos@predial.com` | Condômino |
-| João Eletricista | `joao@predial.com` | Prestador de Serviços (Elétrica) |
-| Marta Encanadora | `marta@predial.com` | Prestador de Serviços (Hidráulica) |
-| Ricardo Síndico | `ricardo@predial.com` | Síndico |
-| Tiago TI | `tiago@predial.com` | Administrador |
-
-No seed de demonstração, o condomínio **Condomínio Jardim** usa o código de convite `JARDIM2026`. O administrador (`tiago@predial.com`) não pertence a nenhum condomínio.
+O [seed do Compose local](db/07_seed_demo.sql) prepara contas fictícias para o ambiente isolado de desenvolvimento. Não reutilize senhas ou convites desse seed em serviços publicados. Para uma demo hospedada, configure contas de teste individuais seguindo o [guia do banco](db/README.md). Não publique credenciais de acesso no README.
 
 ### Testes
 
@@ -462,7 +458,6 @@ Filtros de `GET /chamados`: `status`, `prioridade`, `categoria`, `prestadorId`, 
 | **Ricardo Fragoso** | Desenvolvedor | [@TheCardo](https://github.com/TheCardo) |
 | **Vinícius Castro** | Desenvolvedor Frontend | [@vinicastro](https://github.com/vinicastro) |
 
-slides: https://docs.google.com/presentation/d/188wrpLdBkix25CIsV7yGCHAzLlDKo9XBnA0fUbGFOmE/edit?usp=sharing
 
 ---
 
