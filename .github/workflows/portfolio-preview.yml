@@ -1,0 +1,37 @@
+name: Capture frontend login preview
+on:
+  push:
+    branches: [docs/visual-evidence]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+      - name: Capture login screen (no authentication)
+        working-directory: frontend
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/preview.log 2>&1 &
+          curl --fail --silent --retry 20 --retry-all-errors --retry-delay 1 http://127.0.0.1:4173/login > /dev/null
+          npx --yes playwright@1.56.1 install chromium
+          npx --yes playwright@1.56.1 screenshot --viewport-size="1280,800" --wait-for-selector="#login-email" --wait-for-timeout=800 http://127.0.0.1:4173/login /tmp/login.jpg
+          test -s /tmp/login.jpg
+          base64 -w 1800 /tmp/login.jpg | sed 's/^/PORTFOLIO_JPEG:/'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: login-preview
+          path: /tmp/login.jpg
+          retention-days: 7
