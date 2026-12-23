@@ -1,146 +1,78 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# API de Gestão de Manutenção Predial
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Backend NestJS e PostgreSQL para atendimento de chamados, gestão de condomínios, despesas, relatórios e OCR. É uma entrega coletiva do Projeto de Desenvolvimento Web do IFPE.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
+[Portfólio do projeto](../README.md) · [Arquitetura](../docs/arquitetura/README.md) · [Rotas HTTP](../README.md#principais-rotas-da-api) · [Modelo de dados](../db/modelo-de-dados.md) · [QA](../qa/README.md)
+
+## Organização dos módulos
+
+| Domínio | Responsabilidade | Código |
+| --- | --- | --- |
+| Autenticação | Sessão, login e acesso ao perfil | [auth](src/auth/) |
+| Condomínios e usuários | Vínculos, gestores, solicitações e perfis | [condominios](src/condominios/) · [usuarios](src/usuarios/) |
+| Chamados | Registro, triagem, atribuição e evolução | [chamados](src/chamados/) |
+| Financeiro | Despesas, anexos e fila de OCR | [financeiro](src/financeiro/) |
+| Relatórios | Consulta e consolidação de despesas | [relatorios](src/relatorios/) |
+| Saúde | Rota de diagnóstico da API | [health](src/health/) |
+
+No modo local, o domínio Financeiro pode executar em um processo separado, com chamadas HTTP internas. A persistência permanece compartilhada. Consulte a arquitetura para os limites dessa separação.
+
+## Contrato HTTP e autenticação
+
+Rotas públicas da API usam o prefixo /api. O login cria uma sessão; clientes devem preservar o cookie HttpOnly retornado em Set-Cookie e enviá-lo nas chamadas autenticadas. O backend valida o perfil e o acesso aos recursos. A lista completa de rotas e permissões está no [README principal](../README.md#principais-rotas-da-api).
+
+O [controlador de Chamados](src/chamados/chamados.controller.ts) aceita abertura por condômino, síndico e administrador, sujeita às regras do serviço. As verificações ficam nos [testes de abertura](../qa/backend/e2e/chamados/abertura.e2e-spec.ts).
+
+## Preparar e executar
+
+O pipeline usa Node.js 24. A opção recomendada de execução completa está no [guia Docker Compose](../README.md#com-docker-compose). Para desenvolvimento da API sem Docker:
+
+1. Copie .env.example para .env e configure DATABASE_URL ou DB_*.
+2. Provisione o PostgreSQL com os [scripts do projeto](../db/README.md). No PowerShell, a partir de backend, o script documentado é ..\db\scripts\iniciar-banco.ps1.
+3. Instale dependências e inicie a API.
+
+~~~bash
+npm ci
+npm run start:dev
+~~~
+
+Para build e execução de produção local:
+
+~~~bash
+npm run build
+npm run start:prod
+~~~
+
+O schema SQL de db/ é fonte da verdade; a sincronização automática do TypeORM permanece desabilitada. Na nuvem, siga a [ordem de implantação do banco](../db/DEPLOY_NUVEM_SUPABASE.md), com a conexão e TLS exigidos pelo provedor. Nunca versione credenciais.
+
+## Validação
+
+A partir de backend:
+
+~~~bash
+npm test
+npm run test:e2e
+npm run test:cov
+npm run build
+~~~
+
+As configurações e testes ficam em [qa/backend](../qa/backend/); veja o [guia de QA](../qa/README.md) para preparação dos ambientes e testes PostgreSQL. O [workflow de CI](../.github/workflows/ci.yml) executa lint, testes e builds; não confunda essas verificações com a validação de todos os serviços externos.
+
+## Operação e observabilidade
+
+- Rota /api/health: diagnóstico de prontidão da API e banco.
+- X-Request-ID e logs HTTP: correlação de requisições.
+- Eventos OCR associados ao trabalhoId: acompanhamento da reserva e finalização do processamento.
+- Worker PaddleOCR e serviço de criticidade são executados separadamente.
+
+Consulte o [manual operacional](../docs/arquitetura/OPERACAO.md) para reprodução e diagnóstico. Esses sinais são os descritos no projeto; não implicam instrumentação automática por ferramentas comerciais ou garantias de SLA.
 
 ## Deploy da demo
 
-No Render, a API e o frontend acompanham a branch `main` e aguardam a aprovação das verificações do GitHub Actions para publicar alterações de suas respectivas pastas. O serviço Python de criticidade tem publicação manual. Confira as migrações no Supabase antes de publicar mudanças que dependam delas. Após o deploy da API, verifique [`/api/health`](https://projeto-desenvolvimento-web-33on.onrender.com/api/health) e confirme `database=up`.
+No ambiente documentado, API e frontend no Render acompanham a main e aguardam a aprovação das verificações do GitHub Actions para publicar alterações das respectivas pastas. O serviço Python de criticidade tem publicação manual. Confira migrações e versões publicadas antes de validar o endpoint [saúde da API](https://projeto-desenvolvimento-web-33on.onrender.com/api/health).
 
-Consulte a [arquitetura](../docs/arquitetura/README.md) e o [manual de operação](../docs/arquitetura/OPERACAO.md) para comparar os modos de execução e diagnosticar falhas.
+Se o CI passar e nenhum deploy aparecer, confira os eventos do Render, a revisão efetivamente publicada e o acesso do aplicativo Render ao repositório. Não faça deploy apenas para validar a documentação.
 
-Para validar o gatilho, confira em **Events** se o deploy automático foi iniciado após o CI e se a revisão publicada corresponde ao commit aprovado no GitHub.
+## Créditos
 
-Se o CI passar e nenhum deploy aparecer, confira se o aplicativo Render no GitHub tem acesso ao repositório.
-
-## Banco de Dados
-
-O PostgreSQL é provisionado pelos scripts em [`../db/`](../db/README.md) (fonte da verdade, `synchronize: false`).
-
-**Local (dev):**
-1. Copie `.env.example` para `.env` e configure `DATABASE_URL` (ou `DB_*`).
-2. Provisione o schema: `..\db\scripts\iniciar-banco.ps1`
-
-**Nuvem (Supabase/Neon/RDS etc.):**
-1. Crie o banco no provedor e obtenha a connection string (prefira conexão direta para TypeORM server-side).
-2. Configure `backend/.env`: `DATABASE_URL=...sslmode=require` e `DB_SSL=require`.
-3. Aplique os scripts de `db/` na ordem documentada em [`../db/DEPLOY_NUVEM_SUPABASE.md`](../db/DEPLOY_NUVEM_SUPABASE.md).
-
-> Não commite credenciais. O TypeORM usa `synchronize: false`/`autoLoadEntities: false`.
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
-
-## Description
-
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
-
-## Project setup
-
-```bash
-$ npm install
-```
-
-## Compile and run the project
-
-```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
-```
-
-## Run tests
-
-Os arquivos e configurações estão em [`../qa/backend/`](../qa/backend/). Os comandos abaixo continuam disponíveis a partir de `backend/`:
-
-```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
-```
-
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Observability
-
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
-
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
-
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observer](https://observer.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
-
-
-## Abertura de chamados
-
-O [controlador de Chamados](src/chamados/chamados.controller.ts) aceita abertura por condômino, síndico e administrador, sujeita às regras do serviço. As verificações atuais ficam nos [testes de abertura](../qa/backend/e2e/chamados/abertura.e2e-spec.ts).
+O NestJS é o framework utilizado. Os autores do sistema e suas respectivas contribuições estão nos [créditos do projeto](../README.md#colaboradores).
