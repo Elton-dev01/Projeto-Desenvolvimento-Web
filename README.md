@@ -8,6 +8,16 @@ Este fork apresenta minha atuação na arquitetura, integração e operação da
 
 [Meu perfil](https://github.com/Elton-dev01) · [Projeto original](https://github.com/isjustjefferson/Projeto-Desenvolvimento-Web) · [Demo acadêmica](https://projeto-desenvolvimento-web-33on.onrender.com/) · [Contribuições detalhadas](docs/arquitetura/CONTRIBUICOES.md) · [Arquitetura](docs/arquitetura/README.md) · [Manual de operação](docs/arquitetura/OPERACAO.md)
 
+## Navegação técnica
+
+| Avaliação | Evidência no repositório |
+| --- | --- |
+| Arquitetura e decisões | [Modos de execução e limites dos domínios](docs/arquitetura/README.md) |
+| API e acesso | [Principais rotas e perfis](#principais-rotas-da-api) · [Perfis de acesso](#perfis-de-acesso) |
+| Persistência | [Modelo PostgreSQL e integridade](db/modelo-de-dados.md) |
+| Qualidade | [Relatório e artefatos da equipe de QA](qa/README.md) · [Workflow de CI](.github/workflows/ci.yml) |
+| Operação | [Execução local](#como-rodar-localmente) · [Manual operacional](docs/arquitetura/OPERACAO.md) |
+
 ## Minha atuação em arquitetura e infraestrutura
 
 | Frente | Minha contribuição | Finalidade |
