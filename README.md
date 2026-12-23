@@ -1,4 +1,63 @@
-# Sistema de Gestão de Chamados de Manutenção
+# Gestão de Manutenção Predial
+
+**Portfólio de Elton Santos · Arquitetura e infraestrutura**
+
+Aplicação web para organizar chamados de manutenção condominial, acompanhar atendimentos e controlar despesas com comprovantes. Projeto desenvolvido em equipe na disciplina de Projeto de Desenvolvimento Web do IFPE Campus Paulista.
+
+Este fork apresenta minha atuação na arquitetura, integração e operação da aplicação. O histórico e os créditos da equipe foram preservados.
+
+[Meu perfil](https://github.com/Elton-dev01) · [Projeto original](https://github.com/isjustjefferson/Projeto-Desenvolvimento-Web) · [Demo acadêmica](https://projeto-desenvolvimento-web-33on.onrender.com/) · [Contribuições detalhadas](docs/arquitetura/CONTRIBUICOES.md) · [Arquitetura](docs/arquitetura/README.md) · [Manual de operação](docs/arquitetura/OPERACAO.md)
+
+## Minha atuação em arquitetura e infraestrutura
+
+| Frente | Minha contribuição | Finalidade |
+| --- | --- | --- |
+| Ambiente local | Dockerfile em múltiplos estágios, execução sem root e Compose com rede interna de dados, volume e health checks | Padronizar a execução e preservar dados entre reinicializações |
+| Financeiro | Execução própria para despesas, orçamentos, anexos e relatórios, com proxy HTTP e token interno | Permitir separar os processos de Chamados e Financeiro |
+| Autenticação | Sessão de oito horas em cookie HttpOnly, hash do token persistido no servidor e revogação no logout | Validar a identidade no backend e proteger o acesso aos recursos |
+| PaddleOCR | Fila PostgreSQL, reserva com prazo, worker Python e análise de rascunho antes de salvar a despesa | Processar fotos e devolver sugestões ao formulário |
+| Fotos no celular | Compressão de imagens grandes, extração de campos e preservação das edições manuais | Facilitar o envio e reduzir a redigitação |
+| Persistência | Correções de relatórios e anexos, migração de candidaturas e correção da reaplicação de condomínios | Completar bancos existentes e preservar contas desvinculadas |
+| Publicação | Configuração e validação do deploy no Render após o CI e conferência das revisões publicadas | Tornar a entrega rastreável e verificar o funcionamento na demo |
+| Observabilidade | Prontidão por esquema, logs HTTP com X-Request-ID e eventos de OCR por trabalhoId | Localizar falhas de banco, comunicação e processamento |
+| Criticidade | Implantação da integração de IA e correção da negação de sinais de incêndio nas regras | Evitar falsos positivos nos casos cobertos |
+| Documentação | Guias de arquitetura, operação e implantação, com inventário de commits | Facilitar reprodução, revisão e transferência de conhecimento |
+
+O [inventário de contribuições](docs/arquitetura/CONTRIBUICOES.md) cobre 38 commits do recorte da entrega, sendo 32 alterações diretas e seis merges. Cada revisão tem motivação e efeito descritos. Os merges preservam a autoria dos integrantes. Atualizações posteriores de documentação aparecem no histórico do fork.
+
+## Arquitetura da demonstração
+
+~~~mermaid
+flowchart LR
+    N["Navegador"] -->|"HTTPS • mesma origem /api"| A["API NestJS no Render"]
+    A --> B[("PostgreSQL no Supabase")]
+    A -->|"Classificação textual"| I["FastAPI de criticidade"]
+    I --> P["Provedor configurado"]
+    W["Worker PaddleOCR no computador"] -->|"HTTPS • reservar e finalizar"| A
+~~~
+
+Na demo documentada, Chamados e Financeiro executam na mesma API para simplificar a operação acadêmica. No ambiente local, o Docker Compose permite dois processos. O banco permanece compartilhado, com chaves estrangeiras e consultas entre os domínios. A separação da persistência exige evolução desses contratos.
+
+O worker inicia conexões de saída, recebe uma imagem reservada, executa o PaddleOCR e devolve o texto reconhecido. O navegador interpreta o resultado, sugere campos vazios e preserva alterações manuais. A pessoa confere os dados antes de salvar. Novas leituras dependem de um worker disponível.
+
+O classificador de criticidade executa em um serviço Python independente, com provedor configurável. Em caso de indisponibilidade, o backend mantém as regras locais. A sugestão apoia a triagem administrativa.
+
+## Resultado demonstrado
+
+A leitura da nota fictícia no chamado nº 27 preencheu **R$ 99,60**, fornecedor **LOJA EXEMPLO DE MANUTENCAO** e a descrição dos quatro produtos. Esse caso validou o percurso entre formulário, API, fila e computador do operador. A extração estruturada de quantidades e preços individuais permaneceu como limitação.
+
+Na revisão avaliada durante a documentação, passaram 30 testes unitários do backend, 32 testes de API, oito cenários PostgreSQL e 39 testes do frontend. Esses resultados são históricos. Consulte os [procedimentos de QA](qa/README.md) para validar a revisão em uso.
+
+## Trabalho em equipe e próximos passos
+
+A base funcional, a modelagem de dados, as interfaces, os fluxos de condomínio, o classificador Python e o workflow original de CI são entregas coletivas. Minha responsabilidade incluiu integrar e validar sua operação, além das implementações indicadas acima. Os [créditos completos](#colaboradores) permanecem nesta página.
+
+A configuração registrada publica API e frontend após o CI. O classificador tem publicação manual e o processamento de fotos depende do computador do operador. As próximas melhorias incluem levar os testes PostgreSQL ao CI, monitorar a idade das tarefas e ampliar a independência dos domínios. A disponibilidade da demo acadêmica depende dos serviços e do worker.
+
+## Documentação do sistema
+
+A documentação técnica foi preservada a seguir, com requisitos, instalação, rotas e colaboradores.
+## Visão geral do sistema
 
 Plataforma web para acompanhar a manutenção de condomínios, da abertura do chamado à aprovação das despesas. Moradores registram problemas, síndicos fazem a triagem e prestadores documentam o atendimento. O histórico reúne as movimentações, os responsáveis e as decisões financeiras.
 
